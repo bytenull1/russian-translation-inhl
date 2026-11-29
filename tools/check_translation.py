@@ -28,7 +28,7 @@ DEFAULT_FILE = ROOT / "RussianTranslation" / "Resources" / "Russian.json"
 # Formatter.ReplaceColorCodes in the game: <Key>...</> and friends.
 COLOR_TAGS = {"Key", "Command", "Scary", "Error", "Secret", "Task", "Inactive", "Tutorial"}
 # Values the game's code substitutes with str.Replace; they must appear exactly as in English.
-PLACEHOLDERS = {"Credits", "Nickname", "Name", "Value", "KeyBind", "Index", "SaveName", "Success",
+PLACEHOLDERS = {"Credits", "Nickname", "Name", "Value", "KeyBind", "KeyBind2", "Index", "SaveName", "Success",
                 "0", "1", "2", "3", "4", "5"}
 TAG = re.compile(r"<[^<>]*>")
 PLACEHOLDER = re.compile(r"<([A-Z0-9]\w*)>")
