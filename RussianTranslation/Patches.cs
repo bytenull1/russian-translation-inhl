@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using HarmonyLib;
+using UnityEngine.SceneManagement;
 // ReSharper disable InconsistentNaming - this breaks Harmony patches.
 
 namespace RussianTranslation
@@ -14,6 +16,24 @@ namespace RussianTranslation
         [HarmonyPatch, Description("the Russian strings")]
         internal static class Strings
         {
+            [ThreadStatic]
+            private static bool _initializing;
+
+            private static Scene _tableScene;
+            private static Dictionary<string, string>? _initializedTable;
+
+            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init))]
+            [HarmonyPrefix]
+            public static void LanguageSettingsMenu_Init_Prefix(out bool __state)
+            {
+                __state = _initializing;
+                _initializing = true;
+            }
+
+            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init))]
+            [HarmonyFinalizer]
+            public static void LanguageSettingsMenu_Init_Finalizer(bool __state) => _initializing = __state;
+
             /// <summary>
             /// The game's one step from a language code to its string table. Russian is served
             /// here; every other code runs the original.
@@ -24,7 +44,13 @@ namespace RussianTranslation
             {
                 if (index != RussianStrings.LanguageCode) return true;
 
-                __result = RussianStrings.Build();
+                Scene scene = SceneManager.GetActiveScene();
+                if (!_initializing || _initializedTable == null || _tableScene != scene)
+                {
+                    _initializedTable = RussianStrings.Build();
+                    _tableScene = scene;
+                }
+                __result = _initializedTable;
                 return false;
             }
         }
