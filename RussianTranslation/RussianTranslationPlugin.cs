@@ -37,8 +37,8 @@ namespace RussianTranslation
             _log = Logger;
             PluginDirectory = Path.GetDirectoryName(Info.Location) ?? Paths.PluginPath;
             _writeReport = Config.Bind("General", "WriteReport", false,
-                "Each time Russian loads, write untranslated.json next to the plugin: every string that " +
-                "still shows in English, with its English text. For translators after a game update.");
+                "When Russian loads with missing strings, write their English text to untranslated.json " +
+                "next to the plugin. For translators after a game update.");
             ApplyPatches();
         }
 
