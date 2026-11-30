@@ -26,7 +26,7 @@
 Spanish.
 
 Плагин берёт английские строки игры и заменяет их русскими. Строки без перевода остаются на
-английском. Так после обновления игры новые строки видны по-английски, пока их не переведут.
+английском. Для подписи слота рюкзака используется перевод `ITEM_BACKPACK`.
 
 Если в переводе есть строки, которых в игре больше нет, плагин их пропускает. Они перечисляются в
 логе.
@@ -35,7 +35,7 @@ Spanish.
 `BepInEx/LogOutput.log`:
 
 ```
-[Info   :Russian Translation] Russian: 623/623 strings translated (0 in English, 0 obsolete, 0 placeholder warnings) from built-in translation.
+[Info   :Russian Translation] Russian: 689/689 strings translated (0 in English, 0 obsolete, 0 placeholder warnings) from built-in translation.
 ```
 
 Часть текста зашита в код игры (например, "Couldn't load selected save file"). Его нет в языковых файлах, поэтому он не переводится ни на один язык, и этот плагин тоже его не переводит.
