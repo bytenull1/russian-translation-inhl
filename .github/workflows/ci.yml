@@ -20,3 +20,10 @@ jobs:
           python-version: "3.x"
       - name: Lint Russian.json
         run: python tools/check_translation.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build entrypoint pre-patcher
+        run: |
+          dotnet build EntrypointPatcher/EntrypointPatcher.csproj -c Release
+          dotnet build EntrypointPatcher/EntrypointPatcher.csproj -c Debug

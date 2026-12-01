@@ -7,7 +7,7 @@ Russian to the game's language menu. Player and translator docs: [README.md](REA
 
 | File | Role |
 | --- | --- |
-| `RussianTranslation/Patches.cs` | The only two Harmony patches: `ResourceLoader.GetTranslationData` (strings) and `LanguageSettingsMenu.Init` (button). |
+| `RussianTranslation/Patches.cs` | Harmony groups for the string table, language button and backpack slot caption. |
 | `RussianTranslation/RussianStrings.cs` | English + Russian overlay, validation, log summary, `untranslated.json`. |
 | `RussianTranslation/LanguageButton.cs` | Clones a language button for Russian. |
 | `RussianTranslation/Resources/Russian.json` | The translation, embedded in the DLL. |

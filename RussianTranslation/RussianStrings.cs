@@ -162,7 +162,7 @@ namespace RussianTranslation
             LogDetails("Not in this game version, ignored", stats.Obsolete);
             LogDetails("Placeholder mismatch", stats.Placeholders);
 
-            if (RussianTranslationPlugin.WriteReport) WriteUntranslated(english, missing);
+            if (RussianTranslationPlugin.WriteReport && missing.Count > 0) WriteUntranslated(english, missing);
         }
 
         private static void LogDetails(string title, List<string> items)

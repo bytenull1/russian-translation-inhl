@@ -13,7 +13,7 @@ namespace RussianTranslation
     /// Adds Russian to Isolated Inhale's language menu. Strings the translation lacks stay in
     /// English. No game files are replaced. See README.md.
     /// </summary>
-    [BepInPlugin(Guid, "Russian Translation", "1.0.0")]
+    [BepInPlugin(Guid, "Russian Translation", "1.0.1")]
     public sealed class RussianTranslationPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.bytenull1.russiantranslation";
@@ -37,8 +37,8 @@ namespace RussianTranslation
             _log = Logger;
             PluginDirectory = Path.GetDirectoryName(Info.Location) ?? Paths.PluginPath;
             _writeReport = Config.Bind("General", "WriteReport", false,
-                "Each time Russian loads, write untranslated.json next to the plugin: every string that " +
-                "still shows in English, with its English text. For translators after a game update.");
+                "When Russian loads with missing strings, write their English text to untranslated.json " +
+                "next to the plugin. For translators after a game update.");
             ApplyPatches();
         }
 

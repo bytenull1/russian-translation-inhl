@@ -1,7 +1,7 @@
 # Русский перевод для Isolated Inhale
 
 Плагин для BepInEx 5, который добавляет **русский** в собственный список языков игры, рядом с
-официальными. Сделан для версии игры **0.8.9**.
+официальными. Обновлён для версии **0.9.0** (Mono).
 
 - Файлы игры не заменяются, поэтому обновление игры не ломает ни игру, ни перевод.
 - Строка, которой ещё нет в переводе, показывается на английском.
@@ -9,13 +9,31 @@
 
 ## Установка
 
-1. Скачайте [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/latest) (файл `BepInEx_win_x64_5.x.x.zip`,
-   на Linux `BepInEx_linux_x64_5.x.x.zip`, на macOS `BepInEx_macos_universal_5.x.x.zip`) и распакуйте его в
-   папку игры (на macOS рядом с `.app`).
-2. Скачайте последний `RussianTranslation.dll` со страницы [Releases](https://github.com/bytenull1/russian-translation-inhl/releases/).
-3. Поместите `.dll` в `BepInEx/plugins/`.
-4. Запустите игру (на Linux и macOS через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или
-   папку `.app`) и выберите **Settings → Language → Russian**.
+1. Для Isolated Inhale 0.9.0 (Mono) распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
+   - **Windows x64:** `BepInEx_win_x64_5.4.23.6.zip` рядом с `IsolatedInhale.exe`;
+   - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` или `BepInEx_macos_universal_5.4.23.6.zip`, запускайте игру через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
+2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-inhl/releases/) в папку с игрой.
+3. Запустите игру и выберите **Settings → Language → Russian**.
+
+### Состав архива
+
+```text
+<папка с игрой>/
+└── BepInEx/
+    ├── patchers/
+    │   └── INHL.EntrypointPatcher.dll
+    └── plugins/
+        └── RussianTranslation.dll
+```
+
+При ручной установке одной `RussianTranslation.dll` без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
+
+```ini
+[Preloader.Entrypoint]
+Assembly = Assembly-CSharp.dll
+Type = SceneLoader
+Method = Awake
+```
 
 Выбор сохраняется вместе с остальными настройками игры. Язык можно сменить и в главном меню, и в
 меню паузы. Чтобы удалить перевод, удалите папку плагина - игра вернётся к английскому.
@@ -26,16 +44,16 @@
 Spanish.
 
 Плагин берёт английские строки игры и заменяет их русскими. Строки без перевода остаются на
-английском. Так после обновления игры новые строки видны по-английски, пока их не переведут.
+английском.
 
 Если в переводе есть строки, которых в игре больше нет, плагин их пропускает. Они перечисляются в
 логе.
 
-Перевод встроен в DLL. Каждый раз, когда загружается русский, плагин пишет сводку в
+Перевод встроен в DLL. Каждый раз, когда загружается плагин, он пишет сводку в
 `BepInEx/LogOutput.log`:
 
 ```
-[Info   :Russian Translation] Russian: 554/554 strings translated (0 in English, 0 obsolete, 0 placeholder warnings) from built-in translation.
+[Info   :Russian Translation] Russian: 689/689 strings translated (0 in English, 0 obsolete, 0 placeholder warnings) from built-in translation.
 ```
 
 Часть текста зашита в код игры (например, "Couldn't load selected save file"). Его нет в языковых файлах, поэтому он не переводится ни на один язык, и этот плагин тоже его не переводит.
@@ -63,8 +81,8 @@ Spanish.
 **После обновления игры:**
 
 1. Установите `WriteReport = true` в `BepInEx/config/com.bytenull1.russiantranslation.cfg`.
-2. Запустите игру и выберите русский. Рядом с DLL появится `untranslated.json` с английским текстом
-   всех ещё не переведённых ключей.
+2. Запустите игру и выберите русский. Если остались непереведённые ключи, рядом с DLL появится
+   `untranslated.json` с их английским текстом.
 3. Переведите эти ключи в `Russian.json`. Проверьте и английский текст, изменившийся у
    существующих ключей: плагин такое не замечает.
 
@@ -97,9 +115,9 @@ dotnet build RussianTranslation/RussianTranslation.csproj -c Release
 ## Прошлые переводчики
 
 Русский текст основан на переводе игры от **L1th1** (Discord: `l1th1`) и **DAVEKRA** (Discord:
-`dmutro1250`) и обновлён для 0.8.9.
+`dmutro1250`) и обновлён для 0.9.0.
 
 ## Мои другие моды
 
-- [YourBuddy](https://github.com/bytenull1/yourbuddy-inhl) - добавляет в игру напарника, похожего на
-  игрока. Весёлая замена мультиплееру, которого в игре нет.
+- [YourBuddy](https://github.com/bytenull1/yourbuddy-inhl) - добавляет в игру НПС напарника, похожего на
+  реального игрока.
