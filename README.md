@@ -10,14 +10,26 @@
 ## Установка
 
 1. Для Isolated Inhale 0.9.0 (Mono) на Windows x64 распакуйте [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6)
-   (`BepInEx_win_x64_5.4.23.6.zip`) рядом с исполняемым файлом игры. Для Linux
+   (`BepInEx_win_x64_5.4.23.6.zip`) в папку с игрой (рядом с `IsolatedInhale.exe`). Для Linux
    и macOS используйте соответствующий архив BepInEx 5 и запускайте игру через
    `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
-2. На Windows до запуска с модами создайте `BepInEx/config/BepInEx.cfg` с блоком
-   ниже. Если файл уже есть, измените значения в существующей секции.
-3. Распакуйте `RussianTranslation.dll` из [архива перевода](https://github.com/bytenull1/russian-inhl/releases/)
-   в `BepInEx/plugins/`.
-4. Запустите игру и выберите **Settings → Language → Russian**.
+2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-inhl/releases/) прямо в ту же
+   папку с игрой. Редактировать `BepInEx.cfg` вручную не нужно: препатчер из архива сам настроит
+   точку входа до загрузки плагинов и сохранит существующие настройки `BepInEx.cfg` при обновлении.
+3. Запустите игру и выберите **Settings → Language → Russian**.
+
+### Состав архива
+
+```text
+<папка с игрой>/
+└── BepInEx/
+    ├── patchers/
+    │   └── INHL.EntrypointPatcher.dll
+    └── plugins/
+        └── RussianTranslation.dll
+```
+
+При ручной установке одной DLL без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
 
 ```ini
 [Preloader.Entrypoint]
