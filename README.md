@@ -9,13 +9,22 @@
 
 ## Установка
 
-1. Скачайте [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/latest) (файл `BepInEx_win_x64_5.x.x.zip`,
-   на Linux `BepInEx_linux_x64_5.x.x.zip`, на macOS `BepInEx_macos_universal_5.x.x.zip`) и распакуйте его в
-   папку игры (на macOS рядом с `.app`).
-2. Скачайте последний `RussianTranslation.dll` со страницы [Releases](https://github.com/bytenull1/russian-translation-inhl/releases/).
-3. Поместите `.dll` в `BepInEx/plugins/`.
-4. Запустите игру (на Linux и macOS через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или
-   папку `.app`) и выберите **Settings → Language → Russian**.
+1. Для Isolated Inhale 0.9.0 (Mono) на Windows x64 распакуйте [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6)
+   (`BepInEx_win_x64_5.4.23.6.zip`) рядом с исполняемым файлом игры. Для Linux
+   и macOS используйте соответствующий архив BepInEx 5 и запускайте игру через
+   `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
+2. На Windows до запуска с модами создайте `BepInEx/config/BepInEx.cfg` с блоком
+   ниже. Если файл уже есть, измените значения в существующей секции.
+3. Распакуйте `RussianTranslation.dll` из [архива перевода](https://github.com/bytenull1/russian-inhl/releases/)
+   в `BepInEx/plugins/`.
+4. Запустите игру и выберите **Settings → Language → Russian**.
+
+```ini
+[Preloader.Entrypoint]
+Assembly = Assembly-CSharp.dll
+Type = SceneLoader
+Method = Awake
+```
 
 Выбор сохраняется вместе с остальными настройками игры. Язык можно сменить и в главном меню, и в
 меню паузы. Чтобы удалить перевод, удалите папку плагина - игра вернётся к английскому.
