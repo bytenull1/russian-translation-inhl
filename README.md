@@ -9,13 +9,10 @@
 
 ## Установка
 
-1. Для Isolated Inhale 0.9.0 (Mono) на Windows x64 распакуйте [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6)
-   (`BepInEx_win_x64_5.4.23.6.zip`) в папку с игрой (рядом с `IsolatedInhale.exe`). Для Linux
-   и macOS используйте соответствующий архив BepInEx 5 и запускайте игру через
-   `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
-2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-inhl/releases/) прямо в ту же
-   папку с игрой. Редактировать `BepInEx.cfg` вручную не нужно: препатчер из архива сам настроит
-   точку входа до загрузки плагинов и сохранит существующие настройки `BepInEx.cfg` при обновлении.
+1. Для Isolated Inhale 0.9.0 (Mono) распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
+   - **Windows x64:** `BepInEx_win_x64_5.4.23.6.zip` рядом с `IsolatedInhale.exe`;
+   - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` или `BepInEx_macos_universal_5.4.23.6.zip`, запускайте игру через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
+2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-inhl/releases/) в папку с игрой.
 3. Запустите игру и выберите **Settings → Language → Russian**.
 
 ### Состав архива
@@ -29,7 +26,7 @@
         └── RussianTranslation.dll
 ```
 
-При ручной установке одной DLL без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
+При ручной установке одной `RussianTranslation.dll` без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
 
 ```ini
 [Preloader.Entrypoint]
@@ -47,12 +44,12 @@ Method = Awake
 Spanish.
 
 Плагин берёт английские строки игры и заменяет их русскими. Строки без перевода остаются на
-английском. Для подписи слота рюкзака используется перевод `ITEM_BACKPACK`.
+английском.
 
 Если в переводе есть строки, которых в игре больше нет, плагин их пропускает. Они перечисляются в
 логе.
 
-Перевод встроен в DLL. Каждый раз, когда загружается русский, плагин пишет сводку в
+Перевод встроен в DLL. Каждый раз, когда загружается плагин, он пишет сводку в
 `BepInEx/LogOutput.log`:
 
 ```
@@ -122,5 +119,5 @@ dotnet build RussianTranslation/RussianTranslation.csproj -c Release
 
 ## Мои другие моды
 
-- [YourBuddy](https://github.com/bytenull1/yourbuddy-inhl) - добавляет в игру напарника, похожего на
-  игрока. Весёлая замена мультиплееру, которого в игре нет.
+- [YourBuddy](https://github.com/bytenull1/yourbuddy-inhl) - добавляет в игру НПС напарника, похожего на
+  реального игрока.
