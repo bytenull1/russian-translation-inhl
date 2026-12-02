@@ -15,6 +15,9 @@
 2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-translation-inhl/releases/) в папку с игрой.
 3. Запустите игру и выберите **Settings → Language → Russian**.
 
+Выбор сохраняется вместе с остальными настройками игры. Язык можно сменить и в главном меню, и в
+меню паузы.
+
 ### Состав архива
 
 ```text
@@ -26,7 +29,7 @@
         └── RussianTranslation.dll
 ```
 
-При ручной установке одной `RussianTranslation.dll` без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
+При ручной установке DLL без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
 
 ```ini
 [Preloader.Entrypoint]
@@ -34,9 +37,6 @@ Assembly = Assembly-CSharp.dll
 Type = SceneLoader
 Method = Awake
 ```
-
-Выбор сохраняется вместе с остальными настройками игры. Язык можно сменить и в главном меню, и в
-меню паузы. Чтобы удалить перевод, удалите папку плагина - игра вернётся к английскому.
 
 ## Как это работает
 
