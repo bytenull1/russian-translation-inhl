@@ -92,13 +92,22 @@ Spanish.
 python tools/check_translation.py
 ```
 
-Если у вас есть экспортированный английский файл игры (например, через AssetRipper,
-`Resources/Translations/English`), линтер также сообщит об отсутствующих и устаревших ключах и о
-несовпадении подстановок:
+Чтобы сверить перевод с английским текстом установленной версии игры, экспортируйте `English.json`
+через UnityPy. Скачайте скрипт `tools/export_unity_assets.py` из репозитория
+[YourBuddy](https://github.com/bytenull1/yourbuddy-inhl). В командах ниже замените
+`<export-script>` на путь к скачанному скрипту, `<game-data>` на путь к папке
+`Isolated Inhale_Data` установленной игры, а `<output-dir>` на путь к выбранной папке экспорта.
+Запустите линтер из корня репозитория перевода.
 
 ```bash
-python tools/check_translation.py --english English.json
+python -m pip install UnityPy==1.25.3
+python "<export-script>" images "<game-data>" "<output-dir>"
+python tools/check_translation.py --english "<output-dir>/English.json"
 ```
+
+Режим `images` выгружает текстуры вместе с `English.json`. Если английский файл уже есть,
+передайте его путь в `--english`. Линтер сообщит об отсутствующих и устаревших ключах
+и о несовпадении подстановок.
 
 ## Сборка
 
