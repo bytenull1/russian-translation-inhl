@@ -9,7 +9,7 @@
 
 ## Установка
 
-1. Для Isolated Inhale 0.9.0.1 (Mono) распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
+1. Распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
    - **Windows x64:** `BepInEx_win_x64_5.4.23.6.zip` рядом с `IsolatedInhale.exe`;
    - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` или `BepInEx_macos_universal_5.4.23.6.zip`, запускайте игру через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
 2. Распакуйте [архив перевода](https://github.com/bytenull1/russian-translation-inhl/releases/) в папку с игрой.
