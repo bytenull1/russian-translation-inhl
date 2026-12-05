@@ -1,6 +1,6 @@
 # AGENTS.md - rules for AI agents in this repository
 
-**Russian Translation** is a BepInEx 5 plugin for *Isolated Inhale* v0.8.9 (Unity 2022.1.20f1). It adds
+**Russian Translation** is a BepInEx 5 plugin for *Isolated Inhale* 0.9.0.1 (Mono, Unity 6000.6.5f1). It adds
 Russian to the game's language menu. Player and translator docs: [README.md](README.md).
 
 ## Where things are

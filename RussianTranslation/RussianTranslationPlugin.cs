@@ -13,7 +13,7 @@ namespace RussianTranslation
     /// Adds Russian to Isolated Inhale's language menu. Strings the translation lacks stay in
     /// English. No game files are replaced. See README.md.
     /// </summary>
-    [BepInPlugin(Guid, "Russian Translation", "1.0.1")]
+    [BepInPlugin(Guid, "Russian Translation", "1.0.2")]
     public sealed class RussianTranslationPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.bytenull1.russiantranslation";
