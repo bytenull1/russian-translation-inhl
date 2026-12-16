@@ -462,3 +462,7 @@ __pycache__/
 .opencode/
 .zed/
 .github/copilot/
+
+# Thunderstore / release packages
+/dist/
+*.zip

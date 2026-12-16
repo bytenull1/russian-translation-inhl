@@ -1,0 +1,10 @@
+{
+    "name": "Russian_Translation",
+    "version_number": "1.0.2",
+    "website_url": "https://github.com/bytenull1/russian-translation-inhl",
+    "description": "Adds Russian language support to Isolated Inhale 0.9.0+ directly in the game's language menu without modifying base game files.",
+    "dependencies": [
+        "BepInEx-BepInExPack-5.4.2305",
+        "bytenull1-INHL_EntrypointPatcher-1.0.0"
+    ]
+}

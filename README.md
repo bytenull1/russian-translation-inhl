@@ -9,6 +9,8 @@
 
 ## Установка
 
+Мод можно установить через менеджер модов (например, Thunderstore Mod Manager или r2modman), который автоматически установит `BepInExPack` и `INHL_EntrypointPatcher`, либо вручную:
+
 1. Распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
    - **Windows x64:** `BepInEx_win_x64_5.4.23.6.zip` рядом с `IsolatedInhale.exe`;
    - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` или `BepInEx_macos_universal_5.4.23.6.zip`, запускайте игру через `run_bepinex.sh`, указав в `executable_name` файл `.x86_64` или папку `.app`.
@@ -22,11 +24,13 @@
 
 ```text
 <папка с игрой>/
-└── BepInEx/
-    ├── patchers/
-    │   └── INHL.EntrypointPatcher.dll
-    └── plugins/
-        └── RussianTranslation.dll
+├── BepInEx/
+│   ├── patchers/
+│   │   └── INHL.EntrypointPatcher.dll  # только в архиве на GitHub
+│   └── plugins/
+│       └── RussianTranslation.dll
+├── icon.png
+└── manifest.json
 ```
 
 При ручной установке DLL без препатчера задайте в `BepInEx/config/BepInEx.cfg`:
