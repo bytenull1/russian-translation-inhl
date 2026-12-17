@@ -116,15 +116,22 @@ python tools/check_translation.py --english "<output-dir>/English.json"
 
 ## Сборка
 
-Проект компилируется c библиотеками самой игры. Их нельзя распространять, скопируйте их, как описано
-в [`RussianTranslation/lib/README.md`](RussianTranslation/lib/README.md).
+Перед сборкой закройте игру. Если репозиторий находится в папке `Mods/` установленной игры,
+путь к игре определяется автоматически. Для репозитория в другом месте укажите корневую
+папку игры через `GameRoot`.
 
-```bash
-dotnet build RussianTranslation/RussianTranslation.csproj -c Release
+```powershell
+dotnet build RussianTranslation/RussianTranslation.slnx -c Release "-p:GameRoot=C:\Games\Isolated Inhale"
 ```
 
-Результат - `RussianTranslation/bin/Release/netstandard2.1/RussianTranslation.dll`. Скопируйте его в
-`BepInEx/plugins/`. Пока игра запущена, скопировать не получится.
+При успешной сборке решения `RussianTranslation.dll` копируется в `BepInEx/plugins/`,
+а `INHL.EntrypointPatcher.dll` — в `BepInEx/patchers/`. Чтобы собрать только перевод,
+укажите `RussianTranslation/RussianTranslation.csproj`.
+
+Для сборки из Visual Studio задайте переменную окружения `GameRoot` перед запуском IDE.
+Для автоматической установки нужна игра с BepInEx. Параметр `-p:DeployToBepInEx=true`
+требует установки, а `-p:DeployToBepInEx=false` отключает её. Для сборки без установленной
+игры можно использовать [локальные библиотеки](RussianTranslation/lib/README.md).
 
 ## Прошлые переводчики
 
