@@ -30,6 +30,10 @@ Russian to the game's language menu. Player and translator docs: [README.md](REA
 - Nullable reference types are on and warnings are errors. Each `!` carries a one-line comment naming the
   guard the compiler can't see.
 - Unity objects: compare with `== null`, not `?.`, `??` or `is null` (the analyzers enforce this).
+- Prefer direct calls, typed HarmonyX injection, and startup-bound typed accessors. Keep
+  repeated reflection out of patches.
+- Keep translation state typed and JSON at the translation file boundaries. Preserve the
+  shipped translation format, diagnostics file, and English fallback.
 
 **Build:** `dotnet build RussianTranslation/RussianTranslation.csproj -c Release` (and `-c Debug`). Both must
 build with no warnings. Then run `python tools/check_translation.py --english English.json` if you have the
