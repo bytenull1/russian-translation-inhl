@@ -1,45 +1,83 @@
 # AGENTS.md - rules for AI agents in this repository
 
-**Russian Translation** is a BepInEx 5 plugin for *Isolated Inhale* 0.9.0.1 (Mono, Unity 6000.6.5f1). It adds
-Russian to the game's language menu. Player and translator docs: [README.md](README.md).
+**Russian Translation** is a BepInEx 5 plugin for *Isolated Inhale* (Unity v6000.6.5, Mono).
+It adds Russian to the game's language menu. See [README.md](README.md) for installation,
+translation editing, and builds.
 
-## Where things are
+---
+
+## 1. Where knowledge lives
+
+- For implementation details, start with the relevant source file below and the translation invariants.
+- **Evidence in the game folder.** Use `BepInEx/LogOutput.log` and, when present, the
+  `untranslated.json` report next to the plugin DLL.
 
 | File | Role |
 | --- | --- |
-| `RussianTranslation/Patches.cs` | Harmony groups for the string table, language button and backpack slot caption. |
-| `RussianTranslation/RussianStrings.cs` | English + Russian overlay, validation, log summary, `untranslated.json`. |
+| `RussianTranslation/Patches.cs` | Harmony groups for the string table, language button, and backpack slot caption. |
+| `RussianTranslation/RussianStrings.cs` | English and Russian overlay, validation, log summary, and `untranslated.json`. |
 | `RussianTranslation/LanguageButton.cs` | Clones a language button for Russian. |
-| `RussianTranslation/Resources/Russian.json` | The translation, embedded in the DLL. |
-| `tools/check_translation.py` | The translation linter. CI runs it without `--english`. |
+| `RussianTranslation/Resources/Russian.json` | The translation embedded in the DLL. |
+| `tools/check_translation.py` | Translation linter. CI runs it without `--english`. |
 
-## Rules
+---
 
-- **Game text goes through `SceneLoader.GetTranslatedText`.** A missing key shows `NO_DATA`. That is
-  why Russian is always English plus an overlay, never a standalone table.
-- **Only keys English has reach the table.** `AssistanceBot.LoadCommandTranslations` turns every
-  `CMDS_*` key into a bot command, so a stale key would become a phantom command.
-- **Never break the game.** Patch code catches its own exceptions, logs them and degrades to English,
-  or to no button.
-- **Language code `Russian`.** It is saved in the game's settings. The game resolves an unknown code to
-  English, which is what makes uninstalling safe. Don't change the code.
+## 2. Debugging
 
-## Code conventions
+- **Evidence first.** Read the relevant code, translation tables, and logs before proposing a
+  mechanism. Cite the affected keys, log lines, or `file:line`.
+- **Trace the failure.** Distinguish the symptom, mechanism, root cause, and contributing defects.
+  Check whether the proposed cause accounts for all the evidence and note any uncertainty.
+- **Verification is separate from implementation.** Confirm a fix with a check or capture.
+  When logs are the verification signal, name the expected line and the line that would disprove
+  the fix. Report which checks were offline and which ran in the game.
 
-- Comments are pointers, not essays: at most two or three lines. No capitals for emphasis.
-- Nullable reference types are on and warnings are errors. Each `!` carries a one-line comment naming the
-  guard the compiler can't see.
-- Unity objects: compare with `== null`, not `?.`, `??` or `is null` (the analyzers enforce this).
-- Prefer direct calls, typed HarmonyX injection, and startup-bound typed accessors. Keep
-  repeated reflection out of patches.
-- Keep translation state typed and JSON at the translation file boundaries. Preserve the
-  shipped translation format, diagnostics file, and English fallback.
+### Translation invariants
 
-**Build:** `dotnet build RussianTranslation/RussianTranslation.csproj -c Release` (and `-c Debug`). Both must
-build with no warnings. Then run `python tools/check_translation.py --english English.json` if you have the
-English locally, and without `--english` if you don't.
+- A missing key in `SceneLoader.GetTranslatedText` shows `NO_DATA`, so
+  Russian overlays the complete English table.
+- Only keys present in English reach the table. `AssistanceBot.LoadCommandTranslations` turns every
+  `CMDS_*` key into a bot command, so a stale key would create a phantom command.
+- Catch and log patch failures so the game can keep running. Fall back to English or omit the
+  Russian language button as appropriate.
+- Preserve the language code `Russian` because the game saves it in settings. The game falls back
+  to English when it cannot resolve that code, which makes uninstalling safe.
 
-## Docs
+---
 
-Docs describe the code as it is now. Keep verification status, dates and test plans out of committed
-files, put them in your reply.
+## 3. Code conventions
+
+- Keep comments short. Use plain capitalization in comments and documentation.
+- Use braces for nested control flow and for all branches when any branch in the chain uses braces.
+  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
+- For null-forgiving operators, document the guard the compiler cannot see. Use `== null` for
+  Unity objects so destroyed objects are handled correctly. `?.`, `??`, and `is null` bypass
+  Unity's null check.
+- Prefer direct calls, typed HarmonyX injection, and startup-bound typed accessors. Keep repeated
+  reflection out of patches.
+- Keep translation state typed and JSON at file boundaries. Preserve the shipped translation
+  format, diagnostics file, and English fallback.
+- Keep nullable analysis and warnings as errors.
+- Preserve UTF-8 without BOM and LF when editing tracked text, and never use `Set-Content` because
+  it can change the encoding.
+- Put long Python code in a script file to avoid shell quoting and heredoc parsing problems.
+
+**Match verification to the change.** Build Debug and Release for code or build changes with
+`dotnet build RussianTranslation/RussianTranslation.csproj -c Debug` and `-c Release`.
+Run `python tools/check_translation.py --english English.json` for code, build, or translation
+changes when the English table is available locally. Otherwise run `python tools/check_translation.py`.
+In your reply, report what you ran and any relevant checks still pending.
+
+Agents may launch or operate the game only on explicit user request.
+
+---
+
+## 4. Documentation rules
+
+Docs describe current behavior for players and contributors. Explain why a rule exists and what
+breaks if it is violated. Use short sentences and remove stale text when editing a topic.
+
+Keep verification status, dated work notes, session markers such as “fixed on …” or “round 3,”
+playtest and capture references, and pending test plans in the task reply. Keep committed docs and
+code comments focused on current behavior. Update the README when a change affects its player,
+translator, or build instructions. Keep its anchors stable or update the incoming links.
