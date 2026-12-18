@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Reflection;
@@ -32,6 +33,8 @@ namespace RussianTranslation
         private static ConfigEntry<bool>? _writeReport;
         public static bool WriteReport => _writeReport != null && _writeReport.Value;
 
+        private readonly List<Harmony> _patchGroups = [];
+
         private void Awake()
         {
             _log = Logger;
@@ -42,33 +45,66 @@ namespace RussianTranslation
             ApplyPatches();
         }
 
-        /// <summary>
-        /// Applies each patch group on its own, so a game update that removes one target
-        /// disables that one feature, named in the log, instead of every patch after it.
-        /// </summary>
         private void ApplyPatches()
         {
-            Harmony harmony = new(Guid);
-            int applied = 0, total = 0;
-            foreach (Type group in typeof(Patches).GetNestedTypes(BindingFlags.NonPublic | BindingFlags.Public))
+            bool stringsApplied = ApplyPatchGroup(typeof(Patches.Strings), Guid);
+            int applied = stringsApplied ? 1 : 0;
+            if (ApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel")) applied++;
+            if (stringsApplied)
             {
-                if (!group.IsDefined(typeof(HarmonyPatch), false)) continue;
-
-                total++;
-                try
-                {
-                    harmony.CreateClassProcessor(group).Patch();
-                    applied++;
-                }
-                catch (Exception ex)
-                {
-                    string feature = group.GetCustomAttribute<DescriptionAttribute>()?.Description ?? group.Name;
-                    Logger.LogError($"Patch group '{group.Name}' failed - {feature} disabled: {ex}");
-                }
+                if (ApplyPatchGroup(typeof(Patches.Button), Guid + ".Button")) applied++;
+            }
+            else
+            {
+                Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
             }
 
-            if (applied == total) Logger.LogInfo($"All {total} patch groups applied.");
-            else Logger.LogWarning($"{applied} of {total} patch groups applied - see errors above.");
+            if (applied == 3) Logger.LogInfo("All 3 patch groups applied.");
+            else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
+        }
+
+        private bool ApplyPatchGroup(Type group, string owner)
+        {
+            // A class processor can fail after patching an earlier target in the same group.
+            Harmony harmony = new(owner);
+            _patchGroups.Add(harmony);
+            try
+            {
+                if (harmony.CreateClassProcessor(group).Patch() is not { Count: > 0 })
+                {
+                    throw new InvalidOperationException("HarmonyX did not apply any patches.");
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                string feature = group.GetCustomAttribute<DescriptionAttribute>()?.Description ?? group.Name;
+                Logger.LogError($"Patch group '{group.Name}' could not fully enable {feature}: {ex}");
+                if (TryUnpatch(harmony)) _patchGroups.Remove(harmony);
+                return false;
+            }
+        }
+
+        private bool TryUnpatch(Harmony harmony)
+        {
+            try
+            {
+                harmony.UnpatchSelf();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"Could not remove patches owned by '{harmony.Id}': {ex}");
+                return false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Harmony harmony in _patchGroups) TryUnpatch(harmony);
+            _patchGroups.Clear();
+            Patches.Strings.Reset();
+            LanguageButton.RemoveInjectedButtons();
         }
     }
 }

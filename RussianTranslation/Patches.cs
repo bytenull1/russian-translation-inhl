@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using HarmonyLib;
+using Space;
 using TMPro;
 using UnityEngine.SceneManagement;
 // ReSharper disable InconsistentNaming - this breaks Harmony patches.
@@ -9,8 +10,7 @@ using UnityEngine.SceneManagement;
 namespace RussianTranslation
 {
     /// <summary>
-    /// Harmony patches, one nested class per feature so a game update that breaks one target
-    /// disables only that feature (RussianTranslationPlugin.ApplyPatches).
+    /// Harmony patch groups with separate rollback and explicit startup dependencies.
     /// </summary>
     public static class Patches
     {
@@ -23,46 +23,70 @@ namespace RussianTranslation
             private static Scene _tableScene;
             private static Dictionary<string, string>? _initializedTable;
 
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init))]
+            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
             [HarmonyPrefix]
-            public static void LanguageSettingsMenu_Init_Prefix(out bool __state)
+            public static void LanguageSettingsMenu_Init_Prefix(bool __runOriginal, out bool? __state)
             {
+                __state = null;
+                if (!__runOriginal) return;
+
                 __state = _initializing;
                 _initializing = true;
             }
 
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init))]
+            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
             [HarmonyFinalizer]
-            public static void LanguageSettingsMenu_Init_Finalizer(bool __state) => _initializing = __state;
+            public static void LanguageSettingsMenu_Init_Finalizer(bool? __state)
+            {
+                if (__state.HasValue) _initializing = __state.Value;
+            }
 
             /// <summary>
             /// The game's one step from a language code to its string table. Russian is served
             /// here; every other code runs the original.
             /// </summary>
-            [HarmonyPatch(typeof(ResourceLoader), nameof(ResourceLoader.GetTranslationData))]
+            [HarmonyPatch(typeof(ResourceLoader), nameof(ResourceLoader.GetTranslationData), typeof(string))]
             [HarmonyPrefix]
-            public static bool ResourceLoader_GetTranslationData_Prefix(string index, ref Dictionary<string, string> __result)
+            public static void ResourceLoader_GetTranslationData_Prefix(
+                [HarmonyArgument(0)] string language, ref Dictionary<string, string> __result, ref bool __runOriginal)
             {
-                if (index != RussianStrings.LanguageCode) return true;
+                if (!__runOriginal || language != RussianStrings.LanguageCode) return;
 
-                Scene scene = SceneManager.GetActiveScene();
-                if (!_initializing || _initializedTable == null || _tableScene != scene)
+                try
                 {
-                    _initializedTable = RussianStrings.Build();
-                    _tableScene = scene;
+                    Scene scene = SceneManager.GetActiveScene();
+                    if (!_initializing || _initializedTable == null || _tableScene != scene)
+                    {
+                        _initializedTable = RussianStrings.Build();
+                        _tableScene = scene;
+                    }
+
+                    __result = _initializedTable;
+                    __runOriginal = false;
                 }
-                __result = _initializedTable;
-                return false;
+                catch (Exception ex)
+                {
+                    RussianTranslationPlugin.Log.LogError(
+                        $"Could not provide the Russian table. Using the game's language loader. {ex}");
+                }
+            }
+
+            internal static void Reset()
+            {
+                _initializedTable = null;
+                _tableScene = default;
             }
         }
 
         [HarmonyPatch, Description("the Russian backpack slot label")]
         internal static class BackpackLabel
         {
-            [HarmonyPatch(typeof(Translation), nameof(Translation.ApplyCurrentLanguage))]
+            [HarmonyPatch(typeof(Translation), nameof(Translation.ApplyCurrentLanguage), new Type[0])]
             [HarmonyPostfix]
-            public static void Translation_ApplyCurrentLanguage_Postfix(Translation __instance)
+            public static void Translation_ApplyCurrentLanguage_Postfix(Translation __instance, bool __runOriginal)
             {
+                if (!__runOriginal || __instance == null) return;
+
                 try
                 {
                     if (__instance.Signature != "LBL_BACK") return;
@@ -88,13 +112,13 @@ namespace RussianTranslation
         internal static class Button
         {
             /// <summary>
-            /// Runs once per scene (main menu, game) when the settings menus initialize.
+            /// Runs after the game initializes a language menu.
             /// </summary>
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init))]
+            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
             [HarmonyPostfix]
-            public static void LanguageSettingsMenu_Init_Postfix(LanguageSettingsMenu __instance)
+            public static void LanguageSettingsMenu_Init_Postfix(LanguageSettingsMenu __instance, bool __runOriginal)
             {
-                LanguageButton.Inject(__instance);
+                if (__runOriginal && __instance != null) LanguageButton.Inject(__instance);
             }
         }
     }

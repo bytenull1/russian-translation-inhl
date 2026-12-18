@@ -44,7 +44,8 @@ namespace RussianTranslation
 
         public static Dictionary<string, string> Build()
         {
-            Dictionary<string, string> english = ResourceLoader.GetTranslationData("English");
+            Dictionary<string, string> english = ResourceLoader.GetTranslationData("English")
+                ?? throw new InvalidOperationException("The game returned a null English table.");
             try
             {
                 Dictionary<string, string> table = new(english);

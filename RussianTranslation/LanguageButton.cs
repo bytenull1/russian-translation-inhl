@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -21,22 +21,24 @@ namespace RussianTranslation
         // Other buttons show English names ("Ukrainian"), so this one does too.
         private const string Label = "Russian";
 
+        private static readonly List<GameObject> InjectedButtons = [];
         private static bool _warnedNoTemplate;
 
         public static void Inject(LanguageSettingsMenu menu)
         {
-            // An exception here would abort SettingsMenu.Init and leave the other settings menus uninitialized.
+            GameObject? clone = null;
             try
             {
-                Add(menu);
+                Add(menu, ref clone);
             }
             catch (Exception ex)
             {
                 RussianTranslationPlugin.Log.LogError($"Could not add Russian to the language menu: {ex}");
+                if (clone != null) Remove(clone);
             }
         }
 
-        private static void Add(LanguageSettingsMenu menu)
+        private static void Add(LanguageSettingsMenu menu, ref GameObject? clone)
         {
             TextButton[] buttons = menu.GetComponentsInChildren<TextButton>(true)
                 .Where(b => b.name.StartsWith(NamePrefix, StringComparison.Ordinal))
@@ -59,9 +61,8 @@ namespace RussianTranslation
             }
 
             Transform list = template.transform.parent;
-            GameObject clone = Object.Instantiate(template.gameObject, list, false);
-            clone.name = OwnName;
-            clone.SetActive(true);
+            clone = Object.Instantiate(template.gameObject, list, false);
+            clone.SetActive(false);
 
             // The game skips disabled Translation components (SceneLoader.LoadCurrentTranslationData),
             // so none can overwrite the label.
@@ -70,11 +71,10 @@ namespace RussianTranslation
                 translation.enabled = false;
             }
 
-            TMP_Text label = clone.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) label.text = Label;
-
             // The copied persistent call is SelectLanguage("Ukrainian"); switch it off.
-            UnityEvent onClick = clone.GetComponent<TextButton>().OnClick;
+            TextButton button = clone.GetComponent<TextButton>();
+            button.Text = Label;
+            UnityEvent onClick = button.OnClick;
             for (int i = 0; i < onClick.GetPersistentEventCount(); i++)
             {
                 onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
@@ -82,9 +82,31 @@ namespace RussianTranslation
             onClick.AddListener(() => menu.SelectLanguage(RussianStrings.LanguageCode));
 
             clone.transform.SetSiblingIndex(AlphabeticalIndex(list, clone.transform));
+            clone.name = OwnName;
+            clone.SetActive(true);
             if (list is RectTransform rect) LayoutRebuilder.MarkLayoutForRebuild(rect);
 
+            InjectedButtons.RemoveAll(button => button == null);
+            InjectedButtons.Add(clone);
             RussianTranslationPlugin.Log.LogInfo($"Added Russian to the language menu ({menu.gameObject.scene.name}).");
+        }
+
+        internal static void RemoveInjectedButtons()
+        {
+            foreach (GameObject button in InjectedButtons)
+            {
+                if (button != null) Remove(button);
+            }
+            InjectedButtons.Clear();
+            _warnedNoTemplate = false;
+        }
+
+        private static void Remove(GameObject button)
+        {
+            // Destroy is deferred. Release the name and hide the button immediately.
+            button.name = "Removed Russian language button";
+            button.SetActive(false);
+            Object.Destroy(button);
         }
 
         /// <summary>
