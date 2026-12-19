@@ -80,7 +80,7 @@ internal static class RussianStrings
             {
                 return (Parse(File.ReadAllText(path, Encoding.UTF8)), path);
             }
-            catch (Exception ex) when (ex is JsonException or IOException)
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
                 RussianTranslationPlugin.Log.LogError($"{path} can't be read - using the built-in translation. {ex.Message}");
             }
