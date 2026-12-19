@@ -51,7 +51,7 @@ translation editing, and builds.
   target project. Prefer established C# patterns over direct translations
   of C++, Java, or Python idioms.
 - Keep comments short. Use plain capitalization in comments and documentation.
-- Use braces for nested control flow and for all branches when any branch in the chain uses braces.
+- Use Allman braces, required for nested control flow and all branches when any branch uses braces.
   A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
 - For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
   subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
