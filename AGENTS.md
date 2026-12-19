@@ -54,10 +54,8 @@ translation editing, and builds.
 - Use braces for nested control flow and for all branches when any branch in the chain uses braces.
   A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
 - For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
-  subclasses (`MonoBehaviour`, `Component`, `GameObject`, `Transform`, `Texture`, `Material`, etc.),
-  NEVER use `is null`, `is not null`, `is { }`, `is not { }`, property patterns (`is T { ... }`),
-  `?.`, or `??`; always use `== null` / `!= null` so destroyed objects are handled correctly.
-  `Microsoft.Unity.Analyzers` `UNT0029` only flags `is null`/`is not null`, not `{ }` property patterns.
+  subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
+  `?.`, `??`, `is null`, `is not null`, or `{ }` property patterns (which `UNT0029` misses).
 - Prefer direct calls, typed HarmonyX injection, and startup-bound typed accessors. Keep repeated
   reflection out of patches.
 - Keep translation state typed and JSON at file boundaries. Preserve the shipped translation
