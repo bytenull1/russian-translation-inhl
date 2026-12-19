@@ -35,11 +35,11 @@ namespace RussianTranslation
 
         private static Dictionary<string, string>? _embedded;
 
-        private sealed class Stats
+        private sealed class OverlayDiagnostics
         {
-            public readonly HashSet<string> Translated = [];
-            public readonly List<string> Obsolete = [];
-            public readonly List<string> Placeholders = [];
+            public HashSet<string> TranslatedKeys { get; } = [];
+            public List<string> ObsoleteKeys { get; } = [];
+            public List<string> PlaceholderWarnings { get; } = [];
         }
 
         public static Dictionary<string, string> Build()
@@ -49,16 +49,16 @@ namespace RussianTranslation
             try
             {
                 Dictionary<string, string> table = new(english);
-                Stats stats = new();
+                OverlayDiagnostics diagnostics = new();
 
                 // Should the game ever ship its own Russian, ours is laid over it rather than hiding it.
                 TextAsset official = Resources.Load<TextAsset>("Translations/" + LanguageCode);
-                if (official != null) Overlay(table, english, Parse(official.text), stats);
+                if (official != null) Overlay(table, english, Parse(official.text), diagnostics);
 
-                Dictionary<string, string> russian = LoadTranslation(out string source);
-                Overlay(table, english, russian, stats);
+                (Dictionary<string, string> russian, string source) = LoadTranslation();
+                Overlay(table, english, russian, diagnostics);
 
-                Report(english, stats, source);
+                Report(english, diagnostics, source);
                 return table;
             }
             catch (Exception ex)
@@ -72,15 +72,14 @@ namespace RussianTranslation
         /// The override file next to the DLL if there is one, read on every call so clicking
         /// Russian again in the menu picks up a translator's edits; else the embedded copy.
         /// </summary>
-        private static Dictionary<string, string> LoadTranslation(out string source)
+        private static (Dictionary<string, string> Table, string Source) LoadTranslation()
         {
             string path = Path.Combine(RussianTranslationPlugin.PluginDirectory, FileName);
             if (File.Exists(path))
             {
                 try
                 {
-                    source = path;
-                    return Parse(File.ReadAllText(path, Encoding.UTF8));
+                    return (Parse(File.ReadAllText(path, Encoding.UTF8)), path);
                 }
                 catch (Exception ex) when (ex is JsonException or IOException)
                 {
@@ -88,42 +87,41 @@ namespace RussianTranslation
                 }
             }
 
-            source = "built-in translation";
-            return _embedded ??= Parse(ReadEmbedded());
+            return (_embedded ??= Parse(ReadEmbedded()), "built-in translation");
         }
 
         private static string ReadEmbedded()
         {
-            using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(FileName);
-            if (stream == null) throw new InvalidOperationException($"embedded resource {FileName} is missing");
+            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(FileName)
+                ?? throw new InvalidOperationException($"embedded resource {FileName} is missing");
 
             using StreamReader reader = new(stream, Encoding.UTF8);
             return reader.ReadToEnd();
         }
 
-        private static Dictionary<string, string> Parse(string json)
-        {
-            return JsonConvert.DeserializeObject<Dictionary<string, string>>(json) ?? new Dictionary<string, string>();
-        }
+        private static Dictionary<string, string> Parse(string json) =>
+            JsonConvert.DeserializeObject<Dictionary<string, string>>(json) ?? [];
 
-        private static void Overlay(Dictionary<string, string> table, Dictionary<string, string> english,
-            Dictionary<string, string> russian, Stats stats)
+        private static void Overlay(Dictionary<string, string> table, IReadOnlyDictionary<string, string> english,
+            IReadOnlyDictionary<string, string> russian, OverlayDiagnostics diagnostics)
         {
-            foreach (KeyValuePair<string, string> pair in russian)
+            foreach ((string key, string translation) in russian)
             {
                 // Only keys the game still has: a stray CMDS_* key would become a bot command
                 // (AssistanceBot.LoadCommandTranslations).
-                if (!english.TryGetValue(pair.Key, out string source))
+                if (!english.TryGetValue(key, out string source))
                 {
-                    stats.Obsolete.Add(pair.Key);
+                    diagnostics.ObsoleteKeys.Add(key);
                     continue;
                 }
-                if (string.IsNullOrWhiteSpace(pair.Value)) continue;
+                if (string.IsNullOrWhiteSpace(translation)) continue;
 
-                table[pair.Key] = pair.Value;
-                stats.Translated.Add(pair.Key);
-                string? mismatch = ComparePlaceholders(source, pair.Value);
-                if (mismatch != null) stats.Placeholders.Add($"{pair.Key}: {mismatch}");
+                table[key] = translation;
+                diagnostics.TranslatedKeys.Add(key);
+                if (ComparePlaceholders(source, translation) is string mismatch)
+                {
+                    diagnostics.PlaceholderWarnings.Add($"{key}: {mismatch}");
+                }
             }
         }
 
@@ -151,22 +149,22 @@ namespace RussianTranslation
             return result;
         }
 
-        private static void Report(Dictionary<string, string> english, Stats stats, string source)
+        private static void Report(IReadOnlyDictionary<string, string> english, OverlayDiagnostics diagnostics, string source)
         {
-            List<string> missing = english.Keys.Where(k => !stats.Translated.Contains(k)).ToList();
+            var missing = english.Keys.Where(key => !diagnostics.TranslatedKeys.Contains(key)).ToList();
             RussianTranslationPlugin.Log.LogInfo(
-                $"Russian: {stats.Translated.Count}/{english.Count} strings translated " +
-                $"({missing.Count} in English, {stats.Obsolete.Count} obsolete, " +
-                $"{stats.Placeholders.Count} placeholder warnings) from {source}.");
+                $"Russian: {diagnostics.TranslatedKeys.Count}/{english.Count} strings translated " +
+                $"({missing.Count} in English, {diagnostics.ObsoleteKeys.Count} obsolete, " +
+                $"{diagnostics.PlaceholderWarnings.Count} placeholder warnings) from {source}.");
 
             LogDetails("Shown in English", missing);
-            LogDetails("Not in this game version, ignored", stats.Obsolete);
-            LogDetails("Placeholder mismatch", stats.Placeholders);
+            LogDetails("Not in this game version, ignored", diagnostics.ObsoleteKeys);
+            LogDetails("Placeholder mismatch", diagnostics.PlaceholderWarnings);
 
             if (RussianTranslationPlugin.WriteReport && missing.Count > 0) WriteUntranslated(english, missing);
         }
 
-        private static void LogDetails(string title, List<string> items)
+        private static void LogDetails(string title, IReadOnlyCollection<string> items)
         {
             if (items.Count == 0) return;
 
@@ -175,12 +173,12 @@ namespace RussianTranslation
             RussianTranslationPlugin.Log.LogWarning($"{title} ({items.Count}): {shown}{more}");
         }
 
-        private static void WriteUntranslated(Dictionary<string, string> english, List<string> missing)
+        private static void WriteUntranslated(IReadOnlyDictionary<string, string> english, IReadOnlyCollection<string> missing)
         {
             string path = Path.Combine(RussianTranslationPlugin.PluginDirectory, ReportFileName);
             try
             {
-                Dictionary<string, string> report = missing.ToDictionary(k => k, k => english[k]);
+                var report = missing.ToDictionary(key => key, key => english[key]);
                 File.WriteAllText(path, JsonConvert.SerializeObject(report, Formatting.Indented), new UTF8Encoding(false));
                 RussianTranslationPlugin.Log.LogInfo($"Wrote {missing.Count} untranslated strings to {path}.");
             }

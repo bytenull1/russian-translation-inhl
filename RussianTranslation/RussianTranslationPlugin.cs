@@ -31,7 +31,7 @@ namespace RussianTranslation
         public static string PluginDirectory { get; private set; } = Paths.PluginPath;
 
         private static ConfigEntry<bool>? _writeReport;
-        public static bool WriteReport => _writeReport != null && _writeReport.Value;
+        public static bool WriteReport => _writeReport?.Value ?? false;
 
         private readonly List<Harmony> _patchGroups = [];
 
@@ -47,23 +47,23 @@ namespace RussianTranslation
 
         private void ApplyPatches()
         {
-            bool stringsApplied = ApplyPatchGroup(typeof(Patches.Strings), Guid);
+            bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid);
             int applied = stringsApplied ? 1 : 0;
-            if (ApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel")) applied++;
-            if (stringsApplied)
-            {
-                if (ApplyPatchGroup(typeof(Patches.Button), Guid + ".Button")) applied++;
-            }
-            else
+            if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel")) applied++;
+            if (!stringsApplied)
             {
                 Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
+            }
+            else if (TryApplyPatchGroup(typeof(Patches.Button), Guid + ".Button"))
+            {
+                applied++;
             }
 
             if (applied == 3) Logger.LogInfo("All 3 patch groups applied.");
             else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
         }
 
-        private bool ApplyPatchGroup(Type group, string owner)
+        private bool TryApplyPatchGroup(Type group, string owner)
         {
             // A class processor can fail after patching an earlier target in the same group.
             Harmony harmony = new(owner);

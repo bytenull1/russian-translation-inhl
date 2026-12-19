@@ -29,7 +29,16 @@ namespace RussianTranslation
             GameObject? clone = null;
             try
             {
-                Add(menu, ref clone);
+                TextButton? template = FindTemplate(menu);
+                if (template == null) return;
+
+                Transform list = template.transform.parent;
+                clone = Object.Instantiate(template.gameObject, list, false);
+                ConfigureClone(menu, list, clone);
+
+                InjectedButtons.RemoveAll(button => button == null);
+                InjectedButtons.Add(clone);
+                RussianTranslationPlugin.Log.LogInfo($"Added Russian to the language menu ({menu.gameObject.scene.name}).");
             }
             catch (Exception ex)
             {
@@ -38,30 +47,28 @@ namespace RussianTranslation
             }
         }
 
-        private static void Add(LanguageSettingsMenu menu, ref GameObject? clone)
+        private static TextButton? FindTemplate(LanguageSettingsMenu menu)
         {
             TextButton[] buttons = menu.GetComponentsInChildren<TextButton>(true)
                 .Where(b => b.name.StartsWith(NamePrefix, StringComparison.Ordinal))
                 .ToArray();
             // Init runs twice in the game scene; a future official Russian button also ends up here.
-            if (buttons.Any(b => b.name == OwnName)) return;
+            if (buttons.Any(b => b.name == OwnName)) return null;
 
             TextButton? template = buttons.FirstOrDefault(b => b.name == PreferredTemplate);
             if (template == null) template = buttons.FirstOrDefault(b => b.gameObject.activeSelf);
-            if (template == null)
+            if (template == null && !_warnedNoTemplate)
             {
-                if (!_warnedNoTemplate)
-                {
-                    RussianTranslationPlugin.Log.LogWarning(
-                        "No language button to copy - Russian can't be picked in the menu. " +
-                        "A saved Russian setting still loads.");
-                    _warnedNoTemplate = true;
-                }
-                return;
+                RussianTranslationPlugin.Log.LogWarning(
+                    "No language button to copy - Russian can't be picked in the menu. " +
+                    "A saved Russian setting still loads.");
+                _warnedNoTemplate = true;
             }
+            return template;
+        }
 
-            Transform list = template.transform.parent;
-            clone = Object.Instantiate(template.gameObject, list, false);
+        private static void ConfigureClone(LanguageSettingsMenu menu, Transform list, GameObject clone)
+        {
             clone.SetActive(false);
 
             // The game skips disabled Translation components (SceneLoader.LoadCurrentTranslationData),
@@ -85,10 +92,6 @@ namespace RussianTranslation
             clone.name = OwnName;
             clone.SetActive(true);
             if (list is RectTransform rect) LayoutRebuilder.MarkLayoutForRebuild(rect);
-
-            InjectedButtons.RemoveAll(button => button == null);
-            InjectedButtons.Add(clone);
-            RussianTranslationPlugin.Log.LogInfo($"Added Russian to the language menu ({menu.gameObject.scene.name}).");
         }
 
         internal static void RemoveInjectedButtons()

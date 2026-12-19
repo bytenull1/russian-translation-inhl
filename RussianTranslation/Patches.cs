@@ -4,6 +4,7 @@ using System.ComponentModel;
 using HarmonyLib;
 using Space;
 using TMPro;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 // ReSharper disable InconsistentNaming - this breaks Harmony patches.
 
@@ -38,7 +39,7 @@ namespace RussianTranslation
             [HarmonyFinalizer]
             public static void LanguageSettingsMenu_Init_Finalizer(bool? __state)
             {
-                if (__state.HasValue) _initializing = __state.Value;
+                if (__state is bool wasInitializing) _initializing = wasInitializing;
             }
 
             /// <summary>
@@ -94,9 +95,12 @@ namespace RussianTranslation
                     if (loader == null || loader.GlobalData.Settings.language != RussianStrings.LanguageCode) return;
 
                     // The public inventory uses the same key as the back buttons.
-                    var parent = __instance.transform.parent;
+                    Transform parent = __instance.transform.parent;
                     if (parent == null || parent.name != "BackpackSlot" ||
-                        __instance.GetComponentInParent<InventoryMenu>(true) == null) return;
+                        __instance.GetComponentInParent<InventoryMenu>(true) == null)
+                    {
+                        return;
+                    }
 
                     TMP_Text label = __instance.GetComponent<TMP_Text>();
                     if (label != null) label.text = loader.GetTranslatedText("ITEM_BACKPACK");
