@@ -29,3 +29,11 @@ jobs:
         run: |
           dotnet build EntrypointPatcher/EntrypointPatcher.csproj -c Release
           dotnet build EntrypointPatcher/EntrypointPatcher.csproj -c Debug
+      - name: Verify EntrypointPatcher matches npc-core-inhl
+        run: |
+          upstream=$(curl -fsSL https://raw.githubusercontent.com/bytenull1/npc-core-inhl/main/EntrypointPatcher/EntrypointPatcher.cs | sha256sum | awk '{print $1}')
+          local_hash=$(sha256sum EntrypointPatcher/EntrypointPatcher.cs | awk '{print $1}')
+          if [ "$upstream" != "$local_hash" ]; then
+            echo "EntrypointPatcher/EntrypointPatcher.cs differs from npc-core-inhl (upstream=$upstream, local=$local_hash)." >&2
+            exit 1
+          fi
