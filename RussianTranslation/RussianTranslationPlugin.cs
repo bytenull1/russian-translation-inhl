@@ -6,102 +6,101 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-namespace RussianTranslation
+namespace RussianTranslation;
+
+/// <summary>
+/// Adds Russian to Isolated Inhale's language menu. Strings the translation lacks stay in
+/// English. No game files are replaced. See README.md.
+/// </summary>
+[BepInPlugin(Guid, "Russian Translation", "1.0.2")]
+public sealed class RussianTranslationPlugin : BaseUnityPlugin
 {
+    public const string Guid = "com.bytenull1.russiantranslation";
+
+    private static ManualLogSource? _log;
     /// <summary>
-    /// Adds Russian to Isolated Inhale's language menu. Strings the translation lacks stay in
-    /// English. No game files are replaced. See README.md.
+    /// The plugin's logger; anything logging before Awake gets a stand-in source.
     /// </summary>
-    [BepInPlugin(Guid, "Russian Translation", "1.0.2")]
-    public sealed class RussianTranslationPlugin : BaseUnityPlugin
+    public static ManualLogSource Log => _log ??= BepInEx.Logging.Logger.CreateLogSource("RussianTranslation");
+
+    /// <summary>
+    /// The folder holding the DLL. A Russian.json there overrides the embedded translation.
+    /// </summary>
+    public static string PluginDirectory { get; private set; } = Paths.PluginPath;
+
+    private static ConfigEntry<bool>? _writeReport;
+    public static bool WriteReport => _writeReport?.Value ?? false;
+
+    private readonly List<Harmony> _patchGroups = [];
+
+    private void Awake()
     {
-        public const string Guid = "com.bytenull1.russiantranslation";
+        _log = Logger;
+        PluginDirectory = Path.GetDirectoryName(Info.Location) ?? Paths.PluginPath;
+        _writeReport = Config.Bind("General", "WriteReport", false,
+            "When Russian loads with missing strings, write their English text to untranslated.json " +
+            "next to the plugin. For translators after a game update.");
+        ApplyPatches();
+    }
 
-        private static ManualLogSource? _log;
-        /// <summary>
-        /// The plugin's logger; anything logging before Awake gets a stand-in source.
-        /// </summary>
-        public static ManualLogSource Log => _log ??= BepInEx.Logging.Logger.CreateLogSource("RussianTranslation");
-
-        /// <summary>
-        /// The folder holding the DLL. A Russian.json there overrides the embedded translation.
-        /// </summary>
-        public static string PluginDirectory { get; private set; } = Paths.PluginPath;
-
-        private static ConfigEntry<bool>? _writeReport;
-        public static bool WriteReport => _writeReport?.Value ?? false;
-
-        private readonly List<Harmony> _patchGroups = [];
-
-        private void Awake()
+    private void ApplyPatches()
+    {
+        bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid, "the Russian strings");
+        int applied = stringsApplied ? 1 : 0;
+        if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel", "the Russian backpack slot label")) applied++;
+        if (!stringsApplied)
         {
-            _log = Logger;
-            PluginDirectory = Path.GetDirectoryName(Info.Location) ?? Paths.PluginPath;
-            _writeReport = Config.Bind("General", "WriteReport", false,
-                "When Russian loads with missing strings, write their English text to untranslated.json " +
-                "next to the plugin. For translators after a game update.");
-            ApplyPatches();
+            Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
+        }
+        else if (TryApplyPatchGroup(typeof(Patches.Button), Guid + ".Button", "the Russian button in the language menu"))
+        {
+            applied++;
         }
 
-        private void ApplyPatches()
-        {
-            bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid, "the Russian strings");
-            int applied = stringsApplied ? 1 : 0;
-            if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel", "the Russian backpack slot label")) applied++;
-            if (!stringsApplied)
-            {
-                Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
-            }
-            else if (TryApplyPatchGroup(typeof(Patches.Button), Guid + ".Button", "the Russian button in the language menu"))
-            {
-                applied++;
-            }
+        if (applied == 3) Logger.LogInfo("All 3 patch groups applied.");
+        else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
+    }
 
-            if (applied == 3) Logger.LogInfo("All 3 patch groups applied.");
-            else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
-        }
-
-        private bool TryApplyPatchGroup(Type group, string owner, string feature)
+    private bool TryApplyPatchGroup(Type group, string owner, string feature)
+    {
+        // A class processor can fail after patching an earlier target in the same group.
+        Harmony harmony = new(owner);
+        _patchGroups.Add(harmony);
+        try
         {
-            // A class processor can fail after patching an earlier target in the same group.
-            Harmony harmony = new(owner);
-            _patchGroups.Add(harmony);
-            try
+            if (harmony.CreateClassProcessor(group).Patch() is not { Count: > 0 })
             {
-                if (harmony.CreateClassProcessor(group).Patch() is not { Count: > 0 })
-                {
-                    throw new InvalidOperationException("HarmonyX did not apply any patches.");
-                }
-                return true;
+                throw new InvalidOperationException("HarmonyX did not apply any patches.");
             }
-            catch (Exception ex)
-            {
-                Logger.LogError($"Patch group '{group.Name}' could not fully enable {feature}: {ex}");
-                if (TryUnpatch(harmony)) _patchGroups.Remove(harmony);
-                return false;
-            }
+            return true;
         }
-
-        private bool TryUnpatch(Harmony harmony)
+        catch (Exception ex)
         {
-            try
-            {
-                harmony.UnpatchSelf();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError($"Could not remove patches owned by '{harmony.Id}': {ex}");
-                return false;
-            }
+            Logger.LogError($"Patch group '{group.Name}' could not fully enable {feature}: {ex}");
+            if (TryUnpatch(harmony)) _patchGroups.Remove(harmony);
+            return false;
         }
+    }
 
-        private void OnDestroy()
+    private bool TryUnpatch(Harmony harmony)
+    {
+        try
         {
-            foreach (Harmony harmony in _patchGroups) TryUnpatch(harmony);
-            _patchGroups.Clear();
-            Patches.Strings.Reset();
-            LanguageButton.RemoveInjectedButtons();
+            harmony.UnpatchSelf();
+            return true;
         }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Could not remove patches owned by '{harmony.Id}': {ex}");
+            return false;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Harmony harmony in _patchGroups) TryUnpatch(harmony);
+        _patchGroups.Clear();
+        Patches.Strings.Reset();
+        LanguageButton.RemoveInjectedButtons();
     }
 }

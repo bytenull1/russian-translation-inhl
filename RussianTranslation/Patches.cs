@@ -7,121 +7,120 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 // ReSharper disable InconsistentNaming - this breaks Harmony patches.
 
-namespace RussianTranslation
+namespace RussianTranslation;
+
+/// <summary>
+/// Harmony patch groups with separate rollback and explicit startup dependencies.
+/// </summary>
+internal static class Patches
 {
-    /// <summary>
-    /// Harmony patch groups with separate rollback and explicit startup dependencies.
-    /// </summary>
-    internal static class Patches
+    [HarmonyPatch]
+    internal static class Strings
     {
-        [HarmonyPatch]
-        internal static class Strings
+        [ThreadStatic]
+        private static bool _initializing;
+
+        private static Scene _tableScene;
+        private static Dictionary<string, string>? _initializedTable;
+
+        [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
+        [HarmonyPrefix]
+        public static void LanguageSettingsMenu_Init_Prefix(bool __runOriginal, out bool? __state)
         {
-            [ThreadStatic]
-            private static bool _initializing;
+            __state = null;
+            if (!__runOriginal) return;
 
-            private static Scene _tableScene;
-            private static Dictionary<string, string>? _initializedTable;
+            __state = _initializing;
+            _initializing = true;
+        }
 
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
-            [HarmonyPrefix]
-            public static void LanguageSettingsMenu_Init_Prefix(bool __runOriginal, out bool? __state)
+        [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
+        [HarmonyFinalizer]
+        public static void LanguageSettingsMenu_Init_Finalizer(bool? __state)
+        {
+            if (__state is bool wasInitializing) _initializing = wasInitializing;
+        }
+
+        /// <summary>
+        /// The game's one step from a language code to its string table. Russian is served
+        /// here; every other code runs the original.
+        /// </summary>
+        [HarmonyPatch(typeof(ResourceLoader), nameof(ResourceLoader.GetTranslationData), typeof(string))]
+        [HarmonyPrefix]
+        public static void ResourceLoader_GetTranslationData_Prefix(
+            [HarmonyArgument(0)] string language, ref Dictionary<string, string> __result, ref bool __runOriginal)
+        {
+            if (!__runOriginal || language != RussianStrings.LanguageCode) return;
+
+            try
             {
-                __state = null;
-                if (!__runOriginal) return;
-
-                __state = _initializing;
-                _initializing = true;
-            }
-
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
-            [HarmonyFinalizer]
-            public static void LanguageSettingsMenu_Init_Finalizer(bool? __state)
-            {
-                if (__state is bool wasInitializing) _initializing = wasInitializing;
-            }
-
-            /// <summary>
-            /// The game's one step from a language code to its string table. Russian is served
-            /// here; every other code runs the original.
-            /// </summary>
-            [HarmonyPatch(typeof(ResourceLoader), nameof(ResourceLoader.GetTranslationData), typeof(string))]
-            [HarmonyPrefix]
-            public static void ResourceLoader_GetTranslationData_Prefix(
-                [HarmonyArgument(0)] string language, ref Dictionary<string, string> __result, ref bool __runOriginal)
-            {
-                if (!__runOriginal || language != RussianStrings.LanguageCode) return;
-
-                try
+                Scene scene = SceneManager.GetActiveScene();
+                if (!_initializing || _initializedTable is null || _tableScene != scene)
                 {
-                    Scene scene = SceneManager.GetActiveScene();
-                    if (!_initializing || _initializedTable is null || _tableScene != scene)
-                    {
-                        _initializedTable = RussianStrings.Build();
-                        _tableScene = scene;
-                    }
+                    _initializedTable = RussianStrings.Build();
+                    _tableScene = scene;
+                }
 
-                    __result = _initializedTable;
-                    __runOriginal = false;
-                }
-                catch (Exception ex)
-                {
-                    RussianTranslationPlugin.Log.LogError(
-                        $"Could not provide the Russian table. Using the game's language loader. {ex}");
-                }
+                __result = _initializedTable;
+                __runOriginal = false;
             }
-
-            internal static void Reset()
+            catch (Exception ex)
             {
-                _initializedTable = null;
-                _tableScene = default;
+                RussianTranslationPlugin.Log.LogError(
+                    $"Could not provide the Russian table. Using the game's language loader. {ex}");
             }
         }
 
-        [HarmonyPatch]
-        internal static class BackpackLabel
+        internal static void Reset()
         {
-            [HarmonyPatch(typeof(Translation), nameof(Translation.ApplyCurrentLanguage), new Type[0])]
-            [HarmonyPostfix]
-            public static void Translation_ApplyCurrentLanguage_Postfix(Translation __instance, bool __runOriginal)
+            _initializedTable = null;
+            _tableScene = default;
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class BackpackLabel
+    {
+        [HarmonyPatch(typeof(Translation), nameof(Translation.ApplyCurrentLanguage), new Type[0])]
+        [HarmonyPostfix]
+        public static void Translation_ApplyCurrentLanguage_Postfix(Translation __instance, bool __runOriginal)
+        {
+            if (!__runOriginal || __instance == null) return;
+
+            try
             {
-                if (!__runOriginal || __instance == null) return;
+                if (__instance.Signature != "LBL_BACK") return;
+                SceneLoader loader = SceneLoader.Instance;
+                if (loader == null || loader.GlobalData.Settings.language != RussianStrings.LanguageCode) return;
 
-                try
+                // The public inventory uses the same key as the back buttons.
+                Transform parent = __instance.transform.parent;
+                if (parent == null || parent.name != "BackpackSlot" ||
+                    __instance.GetComponentInParent<InventoryMenu>(true) == null)
                 {
-                    if (__instance.Signature != "LBL_BACK") return;
-                    SceneLoader loader = SceneLoader.Instance;
-                    if (loader == null || loader.GlobalData.Settings.language != RussianStrings.LanguageCode) return;
-
-                    // The public inventory uses the same key as the back buttons.
-                    Transform parent = __instance.transform.parent;
-                    if (parent == null || parent.name != "BackpackSlot" ||
-                        __instance.GetComponentInParent<InventoryMenu>(true) == null)
-                    {
-                        return;
-                    }
-
-                    if (__instance.TryGetComponent(out TMP_Text label)) label.text = loader.GetTranslatedText("ITEM_BACKPACK");
+                    return;
                 }
-                catch (Exception ex)
-                {
-                    RussianTranslationPlugin.Log.LogWarning($"Could not translate the backpack slot label: {ex.Message}");
-                }
+
+                if (__instance.TryGetComponent(out TMP_Text label)) label.text = loader.GetTranslatedText("ITEM_BACKPACK");
+            }
+            catch (Exception ex)
+            {
+                RussianTranslationPlugin.Log.LogWarning($"Could not translate the backpack slot label: {ex.Message}");
             }
         }
+    }
 
-        [HarmonyPatch]
-        internal static class Button
+    [HarmonyPatch]
+    internal static class Button
+    {
+        /// <summary>
+        /// Runs after the game initializes a language menu.
+        /// </summary>
+        [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
+        [HarmonyPostfix]
+        public static void LanguageSettingsMenu_Init_Postfix(LanguageSettingsMenu __instance, bool __runOriginal)
         {
-            /// <summary>
-            /// Runs after the game initializes a language menu.
-            /// </summary>
-            [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.Init), typeof(Player))]
-            [HarmonyPostfix]
-            public static void LanguageSettingsMenu_Init_Postfix(LanguageSettingsMenu __instance, bool __runOriginal)
-            {
-                if (__runOriginal && __instance != null) LanguageButton.Inject(__instance);
-            }
+            if (__runOriginal && __instance != null) LanguageButton.Inject(__instance);
         }
     }
 }
