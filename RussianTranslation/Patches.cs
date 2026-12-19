@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using HarmonyLib;
 using Space;
 using TMPro;
@@ -13,9 +12,9 @@ namespace RussianTranslation
     /// <summary>
     /// Harmony patch groups with separate rollback and explicit startup dependencies.
     /// </summary>
-    public static class Patches
+    internal static class Patches
     {
-        [HarmonyPatch, Description("the Russian strings")]
+        [HarmonyPatch]
         internal static class Strings
         {
             [ThreadStatic]
@@ -56,7 +55,7 @@ namespace RussianTranslation
                 try
                 {
                     Scene scene = SceneManager.GetActiveScene();
-                    if (!_initializing || _initializedTable == null || _tableScene != scene)
+                    if (!_initializing || _initializedTable is null || _tableScene != scene)
                     {
                         _initializedTable = RussianStrings.Build();
                         _tableScene = scene;
@@ -79,7 +78,7 @@ namespace RussianTranslation
             }
         }
 
-        [HarmonyPatch, Description("the Russian backpack slot label")]
+        [HarmonyPatch]
         internal static class BackpackLabel
         {
             [HarmonyPatch(typeof(Translation), nameof(Translation.ApplyCurrentLanguage), new Type[0])]
@@ -102,8 +101,7 @@ namespace RussianTranslation
                         return;
                     }
 
-                    TMP_Text label = __instance.GetComponent<TMP_Text>();
-                    if (label != null) label.text = loader.GetTranslatedText("ITEM_BACKPACK");
+                    if (__instance.TryGetComponent(out TMP_Text label)) label.text = loader.GetTranslatedText("ITEM_BACKPACK");
                 }
                 catch (Exception ex)
                 {
@@ -112,7 +110,7 @@ namespace RussianTranslation
             }
         }
 
-        [HarmonyPatch, Description("the Russian button in the language menu")]
+        [HarmonyPatch]
         internal static class Button
         {
             /// <summary>

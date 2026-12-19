@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
@@ -92,7 +91,7 @@ namespace RussianTranslation
 
         private static string ReadEmbedded()
         {
-            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(FileName)
+            using Stream stream = typeof(RussianStrings).Assembly.GetManifestResourceStream(FileName)
                 ?? throw new InvalidOperationException($"embedded resource {FileName} is missing");
 
             using StreamReader reader = new(stream, Encoding.UTF8);
@@ -127,6 +126,8 @@ namespace RussianTranslation
 
         private static string? ComparePlaceholders(string english, string russian)
         {
+            if (!english.Contains('<') && !russian.Contains('<')) return null;
+
             HashSet<string> expected = Placeholders(english);
             HashSet<string> found = Placeholders(russian);
             if (expected.SetEquals(found)) return null;
@@ -151,7 +152,7 @@ namespace RussianTranslation
 
         private static void Report(IReadOnlyDictionary<string, string> english, OverlayDiagnostics diagnostics, string source)
         {
-            var missing = english.Keys.Where(key => !diagnostics.TranslatedKeys.Contains(key)).ToList();
+            List<string> missing = english.Keys.Where(key => !diagnostics.TranslatedKeys.Contains(key)).ToList();
             RussianTranslationPlugin.Log.LogInfo(
                 $"Russian: {diagnostics.TranslatedKeys.Count}/{english.Count} strings translated " +
                 $"({missing.Count} in English, {diagnostics.ObsoleteKeys.Count} obsolete, " +
@@ -178,7 +179,7 @@ namespace RussianTranslation
             string path = Path.Combine(RussianTranslationPlugin.PluginDirectory, ReportFileName);
             try
             {
-                var report = missing.ToDictionary(key => key, key => english[key]);
+                Dictionary<string, string> report = missing.ToDictionary(key => key, key => english[key]);
                 File.WriteAllText(path, JsonConvert.SerializeObject(report, Formatting.Indented), new UTF8Encoding(false));
                 RussianTranslationPlugin.Log.LogInfo($"Wrote {missing.Count} untranslated strings to {path}.");
             }

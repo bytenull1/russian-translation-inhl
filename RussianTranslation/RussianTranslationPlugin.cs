@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -47,14 +45,14 @@ namespace RussianTranslation
 
         private void ApplyPatches()
         {
-            bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid);
+            bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid, "the Russian strings");
             int applied = stringsApplied ? 1 : 0;
-            if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel")) applied++;
+            if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel", "the Russian backpack slot label")) applied++;
             if (!stringsApplied)
             {
                 Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
             }
-            else if (TryApplyPatchGroup(typeof(Patches.Button), Guid + ".Button"))
+            else if (TryApplyPatchGroup(typeof(Patches.Button), Guid + ".Button", "the Russian button in the language menu"))
             {
                 applied++;
             }
@@ -63,7 +61,7 @@ namespace RussianTranslation
             else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
         }
 
-        private bool TryApplyPatchGroup(Type group, string owner)
+        private bool TryApplyPatchGroup(Type group, string owner, string feature)
         {
             // A class processor can fail after patching an earlier target in the same group.
             Harmony harmony = new(owner);
@@ -78,7 +76,6 @@ namespace RussianTranslation
             }
             catch (Exception ex)
             {
-                string feature = group.GetCustomAttribute<DescriptionAttribute>()?.Description ?? group.Name;
                 Logger.LogError($"Patch group '{group.Name}' could not fully enable {feature}: {ex}");
                 if (TryUnpatch(harmony)) _patchGroups.Remove(harmony);
                 return false;
