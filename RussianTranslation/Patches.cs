@@ -111,6 +111,44 @@ internal static class Patches
     }
 
     [HarmonyPatch]
+    internal static class VersionLabel
+    {
+        private static AccessTools.FieldRef<MainMenuCanvas, TMP_Text>? _versionLabel;
+
+        [HarmonyPrepare]
+        public static void Prepare()
+        {
+            _versionLabel = AccessTools.FieldRefAccess<MainMenuCanvas, TMP_Text>("versionLabel");
+        }
+
+        [HarmonyPatch(typeof(LanguageSettingsMenu), nameof(LanguageSettingsMenu.SelectLanguage), typeof(string))]
+        [HarmonyPostfix]
+        public static void LanguageSettingsMenu_SelectLanguage_Postfix(bool __runOriginal)
+        {
+            if (!__runOriginal || _versionLabel is null) return;
+
+            try
+            {
+                // MainMenuCanvas.Start sets this caption directly, outside the Translation refresh.
+                MainMenuCanvas canvas = UnityEngine.Object.FindAnyObjectByType<MainMenuCanvas>();
+                SceneLoader loader = SceneLoader.Instance;
+                MainMenuManager manager = MainMenuManager.Instance;
+                if (canvas == null || loader == null || manager == null) return;
+
+                TMP_Text label = _versionLabel(canvas);
+                if (label != null)
+                {
+                    label.text = loader.GetTranslatedText("LBL_VERSION") + " " + Formatter.ToVersion(manager.GameVersion);
+                }
+            }
+            catch (Exception ex)
+            {
+                RussianTranslationPlugin.Log.LogWarning($"Could not refresh the version label: {ex.Message}");
+            }
+        }
+    }
+
+    [HarmonyPatch]
     internal static class Button
     {
         /// <summary>

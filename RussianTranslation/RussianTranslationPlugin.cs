@@ -48,6 +48,7 @@ public sealed class RussianTranslationPlugin : BaseUnityPlugin
         bool stringsApplied = TryApplyPatchGroup(typeof(Patches.Strings), Guid, "the Russian strings");
         int applied = stringsApplied ? 1 : 0;
         if (TryApplyPatchGroup(typeof(Patches.BackpackLabel), Guid + ".BackpackLabel", "the Russian backpack slot label")) applied++;
+        if (TryApplyPatchGroup(typeof(Patches.VersionLabel), Guid + ".VersionLabel", "the main menu version label refresh")) applied++;
         if (!stringsApplied)
         {
             Logger.LogWarning("Skipped the Russian language button because the string patches failed.");
@@ -57,8 +58,8 @@ public sealed class RussianTranslationPlugin : BaseUnityPlugin
             applied++;
         }
 
-        if (applied == 3) Logger.LogInfo("All 3 patch groups applied.");
-        else Logger.LogWarning($"{applied} of 3 patch groups applied - see errors above.");
+        if (applied == 4) Logger.LogInfo("All 4 patch groups applied.");
+        else Logger.LogWarning($"{applied} of 4 patch groups applied - see errors above.");
     }
 
     private bool TryApplyPatchGroup(Type group, string owner, string feature)
