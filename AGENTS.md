@@ -47,20 +47,25 @@ translation editing, and builds.
 
 ## 3. Code conventions
 
-- Write idiomatic C# using language features and .NET APIs supported by the
-  target project. Prefer established C# patterns over direct translations
-  of C++, Java, or Python idioms.
-- Keep comments short. Use plain capitalization in comments and documentation.
-- Use Allman braces, required for nested control flow and all branches when any branch uses braces.
-  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
-- For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
-  subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
-  `?.`, `??`, `is null`, `is not null`, or `{ }` property patterns (which `UNT0029` misses).
 - Prefer direct calls, typed HarmonyX injection, and startup-bound typed accessors. Keep repeated
   reflection out of patches.
 - Keep translation state typed and JSON at file boundaries. Preserve the shipped translation
   format, diagnostics file, and English fallback.
+- For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
+  subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
+  `?.`, `??`, `is null`, `is not null`, or `{ }` property patterns (which `UNT0029` misses).
 - Keep nullable analysis and warnings as errors.
+- Write idiomatic C# using features supported by the target project. Prefer
+  established C# patterns over direct translations from C++, Java, or Python;
+  use pattern matching, target-typed `new`, and collection expressions where clear.
+- Extract repeated logic into helper, extension, or generic methods. Avoid
+  abstractions that couple unrelated code or obscure a simple operation.
+- Use generics, delegates (`Func<>`, `Action<>`), and lambdas where they improve
+  readability. Avoid deeply nested lambdas and capturing lambdas or delegate
+  allocations in repeated or per-frame code.
+- Keep comments short. Use plain capitalization in comments and documentation.
+- Use Allman braces, required for nested control flow and all branches when any branch uses braces.
+  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
 - Preserve UTF-8 without BOM and LF when editing tracked text, and never use `Set-Content` because
   it can change the encoding.
 - Put long Python code in a script file to avoid shell quoting and heredoc parsing problems.
