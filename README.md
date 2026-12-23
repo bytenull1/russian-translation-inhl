@@ -129,9 +129,9 @@ dotnet build RussianTranslation/RussianTranslation.slnx -c Release "-p:GameRoot=
 укажите `RussianTranslation/RussianTranslation.csproj`.
 
 Для сборки из Visual Studio задайте переменную окружения `GameRoot` перед запуском IDE.
-Для автоматической установки нужна игра с BepInEx. Параметр `-p:DeployToBepInEx=true`
-требует установки, а `-p:DeployToBepInEx=false` отключает её. Для сборки без установленной
-игры можно использовать [локальные библиотеки](RussianTranslation/lib/README.md).
+Успешная сборка всегда устанавливает DLL в игру, если `GameRoot` указывает на установку
+Isolated Inhale с BepInEx; без установленной игры установка пропускается. Для сборки без
+установленной игры можно использовать [локальные библиотеки](RussianTranslation/lib/README.md).
 
 ## Прошлые переводчики
 
