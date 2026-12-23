@@ -28,9 +28,22 @@ translation editing, and builds.
   mechanism. Cite the affected keys, log lines, or `file:line`.
 - **Trace the failure.** Distinguish the symptom, mechanism, root cause, and contributing defects.
   Check whether the proposed cause accounts for all the evidence and note any uncertainty.
-- **Verification is separate from implementation.** Confirm a fix with a check or capture.
+- **Verification is separate from implementation.** Confirm a fix with a check or capture
+  that exercises the changed behavior; passing unrelated checks or a successful build is not
+  confirmation. If no existing check covers the change, report it as unverified; add a test
+  only when durable regression coverage is warranted.
   When logs are the verification signal, name the expected line and the line that would disprove
   the fix. Report which checks were offline and which ran in the game.
+- **Do not guess against failed probes.** After a probe fails because an input shape,
+  path, or flag was assumed rather than verified, inspect the actual input or the owning
+  documentation before retrying. Repeated speculative variants are not progress.
+
+For non-trivial investigations, lead with the best-supported conclusion and label it as
+verified, a hypothesis, or an unresolved contradiction. Provide evidence, root causes when
+confirmed, proposed fixes, expected and falsifying validation signals, and docs to update.
+Do not present a partial explanation as the verdict.
+
+For small edits or short questions, give the answer and the evidence it rests on.
 
 ### Translation invariants
 
