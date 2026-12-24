@@ -63,7 +63,7 @@ translation editing, and builds.
 - Use generics, delegates (`Func<>`, `Action<>`), and lambdas where they improve
   readability. Avoid deeply nested lambdas and capturing lambdas or delegate
   allocations in repeated or per-frame code.
-- Keep comments short. Use plain capitalization in comments and documentation.
+- Keep comments to at most three lines. Use plain capitalization in comments and documentation.
 - Use Allman braces, required for nested control flow and all branches when any branch uses braces.
   A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
 - Preserve UTF-8 without BOM and LF when editing tracked text, and never use `Set-Content` because

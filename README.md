@@ -97,6 +97,15 @@ Spanish.
 python tools/check_translation.py
 ```
 
+Для проверки форматирования C# перед каждым коммитом один раз включите hook из репозитория:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Он проверяет только подготовленные к коммиту `.cs`-файлы. Запустить его вручную:
+`git hook run pre-commit`.
+
 Чтобы сверить перевод с английским текстом установленной версии игры, экспортируйте `English.json`
 через UnityPy. Скачайте скрипт `tools/export_unity_assets.py` из репозитория
 [YourBuddy](https://github.com/bytenull1/yourbuddy-inhl). В командах ниже замените
