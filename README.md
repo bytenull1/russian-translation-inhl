@@ -21,6 +21,8 @@
 
 ## Установка на сборках с поддержкой BepInEx
 
+Если в версии 0.9.1.1 BepInEx сообщает об отсутствующих методах, см. [инструкцию по подключению библиотек Unity](https://github.com/bytenull1/map-builder-inhl/blob/exp/custom-loader/docs/compatibility-0.9.1.1.md). Для установки через встроенный загрузчик используйте отдельный архив из раздела выше.
+
 Мод можно установить через менеджер модов (например, Thunderstore Mod Manager или r2modman), который автоматически установит `BepInExPack` и `INHL_EntrypointPatcher`, либо вручную:
 
 1. Распакуйте соответствующий архив [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) в папку с игрой:
