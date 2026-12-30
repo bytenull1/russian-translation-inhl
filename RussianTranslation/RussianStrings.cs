@@ -19,7 +19,7 @@ internal static class RussianStrings
     /// The code the button saves in the game settings, in the game's own form ("Ukrainian").
     /// Without the plugin the game finds no such asset and falls back to English.
     /// </summary>
-    public const string LanguageCode = "Russian";
+    public const string LanguageCode = LanguageButton.LanguageCode;
 
     private const string FileName = "Russian.json";
     private const string ReportFileName = "untranslated.json";

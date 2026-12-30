@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../GameReferencePaths.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>RussianTranslation.Native</AssemblyName>
+    <Version>1.1.0</Version>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../RussianTranslation/LanguageButton.cs" Link="LanguageButton.cs" />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameManagedDir)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameManagedDir)/Unity.TextMeshPro.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="PackageNative" DependsOnTargets="Build">
+    <PropertyGroup>
+      <PackageStage>$(IntermediateOutputPath)native-package</PackageStage>
+      <PackageMod>$(PackageStage)/Mods/RussianTranslation</PackageMod>
+      <NativeArchive>../dist/Russian_Translation-$(Version)-native.zip</NativeArchive>
+    </PropertyGroup>
+    <MakeDir Directories="$(PackageMod)/Translations;../dist" />
+    <Copy SourceFiles="$(TargetPath);mod.json;../icon.png" DestinationFolder="$(PackageMod)" />
+    <Copy SourceFiles="../RussianTranslation/Resources/Russian.json" DestinationFolder="$(PackageMod)/Translations" />
+    <Copy SourceFiles="../README.md;../LICENSE" DestinationFolder="$(PackageStage)" />
+    <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(NativeArchive)" Overwrite="true" />
+  </Target>
+</Project>
