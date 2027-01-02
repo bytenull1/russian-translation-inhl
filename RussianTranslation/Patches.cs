@@ -158,7 +158,12 @@ internal static class Patches
         [HarmonyPostfix]
         public static void LanguageSettingsMenu_Init_Postfix(LanguageSettingsMenu __instance, bool __runOriginal)
         {
-            if (__runOriginal && __instance != null) LanguageButton.Inject(__instance);
+            if (__runOriginal && __instance != null && LanguageButton.Inject(
+                    __instance, RussianTranslationPlugin.Log.LogWarning, RussianTranslationPlugin.Log.LogError))
+            {
+                RussianTranslationPlugin.Log.LogInfo(
+                    $"Added Russian to the language menu ({__instance.gameObject.scene.name}).");
+            }
         }
     }
 }

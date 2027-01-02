@@ -16,7 +16,8 @@ internal static class LanguageButton
     // Buttons are named "LanguageButton <Language>". The Crowdin link is plain "LanguageButton";
     // the trailing space leaves it out.
     private const string NamePrefix = "LanguageButton ";
-    private const string OwnName = NamePrefix + RussianStrings.LanguageCode;
+    internal const string LanguageCode = "Russian";
+    private const string OwnName = NamePrefix + LanguageCode;
     private const string PreferredTemplate = NamePrefix + "Ukrainian";
     // Other buttons show English names ("Ukrainian"), so this one does too.
     private const string Label = "Russian";
@@ -24,13 +25,13 @@ internal static class LanguageButton
     private static readonly List<GameObject> InjectedButtons = [];
     private static bool _warnedNoTemplate;
 
-    public static void Inject(LanguageSettingsMenu menu)
+    public static bool Inject(LanguageSettingsMenu menu, Action<string> warn, Action<string> error)
     {
         GameObject? clone = null;
         try
         {
-            TextButton? template = FindTemplate(menu);
-            if (template == null) return;
+            TextButton? template = FindTemplate(menu, warn);
+            if (template == null) return false;
 
             Transform list = template.transform.parent;
             clone = Object.Instantiate(template.gameObject, list, false);
@@ -38,16 +39,17 @@ internal static class LanguageButton
 
             InjectedButtons.RemoveAll(button => button == null);
             InjectedButtons.Add(clone);
-            RussianTranslationPlugin.Log.LogInfo($"Added Russian to the language menu ({menu.gameObject.scene.name}).");
+            return true;
         }
         catch (Exception ex)
         {
-            RussianTranslationPlugin.Log.LogError($"Could not add Russian to the language menu: {ex}");
+            error($"Could not add Russian to the language menu: {ex}");
             if (clone != null) Remove(clone);
+            return false;
         }
     }
 
-    private static TextButton? FindTemplate(LanguageSettingsMenu menu)
+    private static TextButton? FindTemplate(LanguageSettingsMenu menu, Action<string> warn)
     {
         TextButton[] buttons = menu.GetComponentsInChildren<TextButton>(true)
             .Where(b => b.name.StartsWith(NamePrefix, StringComparison.Ordinal))
@@ -59,7 +61,7 @@ internal static class LanguageButton
         if (template == null) template = buttons.FirstOrDefault(b => b.gameObject.activeSelf);
         if (template == null && !_warnedNoTemplate)
         {
-            RussianTranslationPlugin.Log.LogWarning(
+            warn(
                 "No language button to copy - Russian can't be picked in the menu. " +
                 "A saved Russian setting still loads.");
             _warnedNoTemplate = true;
@@ -86,7 +88,7 @@ internal static class LanguageButton
         {
             onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
         }
-        onClick.AddListener(() => menu.SelectLanguage(RussianStrings.LanguageCode));
+        onClick.AddListener(() => menu.SelectLanguage(LanguageCode));
 
         clone.transform.SetSiblingIndex(AlphabeticalIndex(list, clone.transform));
         clone.name = OwnName;
